@@ -6,11 +6,10 @@ from typing import Any, ClassVar, Dict, List, Mapping, Optional, Union
 from clipped.compact.pydantic import (
     StrictStr,
     model_validator,
-    validation_after,
     validation_before,
 )
 from clipped.config.parser import ConfigParser
-from clipped.config.schema import skip_partial
+from clipped.config.schema import skip_partial, skip_partial_after
 from clipped.types.uuids import UUIDStr
 from clipped.utils.dates import parse_datetime
 from clipped.utils.enums import PEnum
@@ -266,9 +265,8 @@ class V1Event(BaseSchemaModel):
 
         return values
 
-    @model_validator(**validation_after)
-    @skip_partial
-    def validate_event(cls, values):
+    @skip_partial_after
+    def validate_event(self):
         count = 0
 
         def increment(c):
@@ -281,33 +279,33 @@ class V1Event(BaseSchemaModel):
                 )
             return c
 
-        if cls.get_value_for_key(V1ArtifactKind.METRIC, values) is not None:
+        if getattr(self, V1ArtifactKind.METRIC) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.IMAGE, values) is not None:
+        if getattr(self, V1ArtifactKind.IMAGE) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.HISTOGRAM, values) is not None:
+        if getattr(self, V1ArtifactKind.HISTOGRAM) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.AUDIO, values) is not None:
+        if getattr(self, V1ArtifactKind.AUDIO) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.VIDEO, values) is not None:
+        if getattr(self, V1ArtifactKind.VIDEO) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.HTML, values) is not None:
+        if getattr(self, V1ArtifactKind.HTML) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.TEXT, values) is not None:
+        if getattr(self, V1ArtifactKind.TEXT) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.CHART, values) is not None:
+        if getattr(self, V1ArtifactKind.CHART) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.CURVE, values) is not None:
+        if getattr(self, V1ArtifactKind.CURVE) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.CONFUSION, values) is not None:
+        if getattr(self, V1ArtifactKind.CONFUSION) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.ARTIFACT, values) is not None:
+        if getattr(self, V1ArtifactKind.ARTIFACT) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.MODEL, values) is not None:
+        if getattr(self, V1ArtifactKind.MODEL) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.DATAFRAME, values) is not None:
+        if getattr(self, V1ArtifactKind.DATAFRAME) is not None:
             count = increment(count)
-        if cls.get_value_for_key(V1ArtifactKind.SPAN, values) is not None:
+        if getattr(self, V1ArtifactKind.SPAN) is not None:
             count = increment(count)
 
         if count != 1:
@@ -317,7 +315,7 @@ class V1Event(BaseSchemaModel):
                 )
             )
 
-        return values
+        return self
 
     @classmethod
     def make(
