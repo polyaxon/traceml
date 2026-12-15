@@ -6,7 +6,7 @@ import uuid
 import packaging
 
 from polyaxon._env_vars.keys import ENV_KEYS_RUN_INSTANCE
-from polyaxon.client import RunClient
+from polyaxon.client import PolyaxonClient
 from traceml import tracking
 from traceml.exceptions import TracemlException
 
@@ -52,7 +52,7 @@ class Callback(Logger):
         owner: Optional[str] = None,
         project: Optional[str] = None,
         run_uuid: Optional[str] = None,
-        client: RunClient = None,
+        client: Optional[PolyaxonClient] = None,
         track_code: bool = True,
         track_env: bool = True,
         refresh_data: bool = False,

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Sequence, Union
 
-from polyaxon._client.run import RunClient
+from polyaxon.client import PolyaxonClient
 from polyaxon._sdk.schemas.v1_run import V1Run
 from traceml.artifacts import V1ArtifactKind, V1RunArtifact
 from traceml.tracking.run import Run
@@ -13,7 +13,7 @@ def init(
     owner: Optional[str] = None,
     project: Optional[str] = None,
     run_uuid: Optional[str] = None,
-    client: RunClient = None,
+    client: Optional[PolyaxonClient] = None,
     track_code: bool = True,
     track_env: bool = True,
     track_logs: bool = True,
