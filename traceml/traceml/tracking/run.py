@@ -677,8 +677,9 @@ class Run(RunClient):
 
         Args:
             name: str, name of the curve
-            y_preds: List[float] or numpy.array
-            y_targets: List[float] or numpy.array
+            precision: List[float] or numpy.array
+            recall: List[float] or numpy.array
+            average_precision: float, optional
             step: int, optional
             timestamp: datetime, optional
         """
