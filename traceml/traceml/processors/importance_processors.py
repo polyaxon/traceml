@@ -35,21 +35,13 @@ def clean_values(
         return None
 
     params_df = pd.DataFrame.from_records(params).replace(r"^\s*$", np.nan, regex=True)
-    for col in params_df.columns:
-        if not params_df[col].isnull().sum() == len(params_df[col]):
-            if params_df[col].dtype == "object":
-                params_df[col].fillna("NAN", inplace=True)
-                params_df[col].fillna("NAN", inplace=True)
-                params_df[col] = params_df[col].astype("category")
-            elif params_df[col].dtype == "float64" or params_df[col].dtype == "int64":
-                params_df[col].fillna(params_df[col].mean(), inplace=True)
-            else:
-                print("Unexpected Column type: {}".format(params_df[col].dtype))
-        else:
-            if params_df[col].dtype == "object":
-                params_df[col] = "NAN"
-            elif params_df[col].dtype == "float64" or params_df[col].dtype == "int64":
-                params_df[col] = 0
+    for col, values in params_df.items():
+        if values.dtype == "object" or isinstance(values.dtype, pd.StringDtype):
+            params_df[col] = values.fillna("NAN").astype("category")
+        elif values.dtype in ("float64", "int64"):
+            params_df[col] = 0 if values.isna().all() else values.fillna(values.mean())
+        elif not values.isna().all():
+            print("Unexpected Column type: {}".format(values.dtype))
 
     return clean_duplicates(params_df, metrics_df)
 
