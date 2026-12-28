@@ -2,13 +2,31 @@ import numpy as np
 import pytest
 from unittest import TestCase
 
-from traceml.processors.importance_processors import calculate_importance_correlation
+from traceml.processors.importance_processors import (
+    calculate_importance_correlation,
+    clean_values,
+)
 
 
 @pytest.mark.processors_mark
 class TestFeatureImportance(TestCase):
     def test_empty_value(self):
         assert calculate_importance_correlation(None, None) is None
+
+    def test_missing_numeric_parameter(self):
+        params, _ = clean_values([{"lr": 1.0}, {}, {"lr": 5.0}], [1, 2, 3])
+        assert params["lr"].tolist() == [1.0, 3.0, 5.0]
+
+    def test_missing_string_parameter(self):
+        params, _ = clean_values(
+            [{"optimizer": "adam"}, {"optimizer": "  "}, {}], [1, 2, 3]
+        )
+        assert params["optimizer_adam"].tolist() == [True, False, False]
+        assert params["optimizer_NAN"].tolist() == [False, True, True]
+
+    def test_all_missing_numeric_parameter(self):
+        params, _ = clean_values([{"lr": np.nan}, {}], [1, 2])
+        assert params["lr"].tolist() == [0, 0]
 
     def test_single_value(self):
         res = calculate_importance_correlation([{"param1": 3}], [4])
